@@ -3,21 +3,15 @@
 #include "Config.h"
 #include "CurlGlobal.h"
 
-
-
 #include <iostream>
 #include <exception>
 #include <chrono>
-#include <fstream>
 #include <thread>
 #include <string>
 #include <mutex>
 #include <csignal>
+#include <condition_variable>
 
-
-/**
- * Handling SIGTERM and SIGINT
- */
 volatile std::sig_atomic_t stopRequested = 0;
 
 void handleSignal(int)
@@ -25,114 +19,108 @@ void handleSignal(int)
     stopRequested = 1;
 }
 
-/**
- * Main function
- */
 int main()
 {
-
-    // Register signal handlers
     std::signal(SIGINT, handleSignal);
     std::signal(SIGTERM, handleSignal);
 
     try
     {
-        /**
-         * 
-         * Initializing Configuration, Curl, Logger, WebsiteChecker
-         * 
-         */
         Config config = loadConfig("config.conf");
 
         CurlGlobal curl;
-        
+
         Logger logger(config.log_file);
         logger.log("Monitoring started: " + config.url);
-        
-        WebsiteChecker checker(config.url, config.timeout);
-        
-        // Setup status statusMutex and newRes
-        std::string status;
-        std::mutex statusMutex;
-        bool newRes = false;
-        bool checkerFinished;
 
-        /**
-         * 
-         * First Thread for Requesting to the web
-         * and update the status to log
-         * 
-         */
+        WebsiteChecker checker(config.url, config.timeout);
+
+        std::mutex statusMutex;
+        std::condition_variable statusChanged;
+
+        std::string status;
+        bool newRes = false;
+        bool checkerFinished = false;
+
         std::thread checkerThread([&]()
         {
-            while(!stopRequested)
+            try
             {
-                std::string result = checker.check() ? "UP" : "DOWN";
+                while (!stopRequested)
+                {
+                    const std::string result =
+                        checker.check() ? "UP" : "DOWN";
 
-                {
-                    std::lock_guard<std::mutex> lock(statusMutex);
-                    
-                    status = result;
-                    newRes = true;
-                }
+                    {
+                        std::lock_guard<std::mutex> lock(statusMutex);
+                        status = result;
+                        newRes = true;
+                    }
 
-                for(int i = 0; i < config.intervalSeconds && !stopRequested;++i)
-                {
-                    std::this_thread::sleep_for(std::chrono::seconds(1));
-                }
-                {
-                    std::lock_guard<std::mutex> lock(statusMutex);
-                    checkerFinished = true;
+                    statusChanged.notify_one();
+
+                    for (int i = 0;
+                         i < config.intervalSeconds && !stopRequested;
+                         ++i)
+                    {
+                        std::this_thread::sleep_for(
+                            std::chrono::seconds(1));
+                    }
                 }
             }
+            catch (const std::exception& e)
+            {
+                std::cerr << "Checker error: " << e.what() << '\n';
+            }
+
+            {
+                std::lock_guard<std::mutex> lock(statusMutex);
+                checkerFinished = true;
+            }
+
+            statusChanged.notify_one();
         });
 
-        /**
-         * 
-         * Second Thread to log the updated result
-         * 
-         */
         std::thread loggerThread([&]()
         {
-            while(true)
+            while (true)
             {
                 std::string result;
-                bool finished;
 
                 {
-                    // To prevent both threads accessing the status at the same time
-                    std::lock_guard<std::mutex> lock(statusMutex);
-                    
-                    if(newRes) // If there is an update to the result
+                    std::unique_lock<std::mutex> lock(statusMutex);
+
+                    statusChanged.wait(lock, [&]()
+                    {
+                        return newRes || checkerFinished;
+                    });
+
+                    if (newRes)
                     {
                         result = status;
                         newRes = false;
                     }
-
-                    finished = checkerFinished && !newRes;
+                    else if (checkerFinished)
+                    {
+                        break;
+                    }
                 }
 
-                if(!result.empty())
+                if (!result.empty())
                 {
                     logger.log(result);
                 }
-
-                if(finished) break;
-                std::this_thread::sleep_for(std::chrono::seconds(1));
             }
         });
 
-        // Starting and joining the threads
         checkerThread.join();
         loggerThread.join();
 
         logger.log("Monitoring stopped");
     }
-
-    // Error handling
-    catch(const std::exception& e)
+    catch (const std::exception& e)
     {
-        std::cerr << "Error: " << e.what() << std::endl;
+        std::cerr << "Error: " << e.what() << '\n';
         return 1;
     }
 
