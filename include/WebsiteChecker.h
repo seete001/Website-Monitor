@@ -2,13 +2,15 @@
 #define WEBSITE_CHECKER_H
 
 #include <string>
+#include "Result.h"
+
 
 class WebsiteChecker
 {
     public:
         WebsiteChecker(const std::string& url, long timeout);
 
-        bool check();
+        void check(Result& result);
 
     private:
         std::string url;
