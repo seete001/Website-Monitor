@@ -107,3 +107,9 @@ Website-monitor/
 ├── install.sh 			# Installation script 
 └── README.md
 ```
+
+## Future Improvements
+
+I am working on that, i want to save the html body' hash to determine whether the content has changed or not ... .
+
+:)
