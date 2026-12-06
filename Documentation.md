@@ -1,0 +1,21 @@
+Zunächst habe ich die Konfigurationsdatei erstellt, da ich mit möglichst einfachen Schritten beginnen wollte. Obwohl ich bereits einige Erfahrungen mit C gesammelt hatte, hatte ich bisher noch nicht mit C++ programmiert. Deshalb wollte ich zunächst die grundlegende Syntax von C++ verstehen und mich mit den Besonderheiten der Sprache vertraut machen.
+
+Anschließend habe ich die Datei WebsiteChecker erstellt. Da ich bereits Erfahrungen mit HTTP-Anfragen in Python gesammelt hatte, wollte ich diese Kenntnisse auf C++ übertragen und eine entsprechende Funktionalität implementieren. Außerdem habe ich selbst eine Website entwickelt und auf Vercel bereitgestellt. Da ich mit dem Thema Deployment bisher noch nicht besonders vertraut war, entstand die Idee, dieses Projekt zu entwickeln, um den Status meiner Website regelmäßig zu überprüfen und die Ergebnisse zu speichern, sodass ich sie später nachvollziehen und auswerten kann.
+
+Nachdem ich die Funktionen für die HTTP-Anfragen, das Laden der Konfiguration und das Protokollieren der Ergebnisse implementiert hatte, musste ich eine main-Datei erstellen, um alle Komponenten miteinander zu verbinden. Dieser Teil war für mich die größte Herausforderung des gesamten Projekts. Insbesondere die Implementierung von Multithreading, Mutexen, der threadsicheren Zugriffe auf gemeinsam genutzte Daten sowie Condition Variables und der damit verbundenen Sperr- und Wartemechanismen war anspruchsvoll, da ich diese Konzepte erst in diesem Semester kennengelernt habe.
+
+Wie bereits erwähnt, befindet sich der zentrale Teil der Programmlogik in der main-Datei. Dort werden zunächst die Signale SIGTERM und SIGINT behandelt, wie es in der Projektbeschreibung gefordert wird. Anschließend wird libcurl initialisiert. Danach werden die gemeinsam genutzten Variablen und die benötigten Threads eingerichtet, um die einzelnen Komponenten miteinander zu verbinden und ihre parallele Ausführung zu koordinieren.
+
+Darüber hinaus gab es zwei weitere Bereiche, mit denen ich mich zuvor kaum beschäftigt hatte: Bash-Scripting und die Konfiguration von systemd.
+
+Mit Bash-Skripten automatisiere ich die Installation der benötigten Abhängigkeiten und die Kompilierung des Projekts. Außerdem habe ich eine systemd-Servicedatei geschrieben, damit das Programm im Hintergrund ausgeführt werden kann.
+
+Besonders das Schreiben und Konfigurieren der systemd-Datei war für mich schwierig. Zunächst habe ich einige Bash-Skripte selbst geschrieben, wusste aber noch nicht genau, wie ich sie verbessern und robuster gestalten konnte. Meine ersten Versionen enthielten zahlreiche Fehler und funktionierten beispielsweise nicht auf dem System eines Freundes.
+
+Durch die Unterstützung meines Freundes sowie durch ChatGPT und YouTube konnte ich diese Schwierigkeiten schrittweise überwinden. Dabei habe ich das Sprachmodell nicht nur zur Fehlersuche verwendet, sondern es auch gebeten, mir die einzelnen Bestandteile meiner Bash-Skripte und der systemd-Datei ausführlich zu erklären. Dadurch konnte ich die Funktionsweise der verschiedenen Komponenten besser verstehen und nachvollziehen, was bei ihrer Ausführung genau passiert. Mittlerweile verstehe ich die Abläufe und die Aufgaben der einzelnen Bestandteile deutlich besser.
+
+Obwohl ich durch das Projekt bereits einige Erfahrungen im Bereich der Systemprogrammierung sammeln konnte, waren insbesondere Bash-Scripting und die Konfiguration von systemd für mich völlig neue Themengebiete. Das Projekt hat mir daher nicht nur geholfen, meine Kenntnisse in C++ zu erweitern, sondern auch mein Verständnis für Multithreading, Synchronisation und die Ausführung von Programmen unter Linux zu vertiefen.
+
+Abschließend möchte ich mich bei Ihnen bedanken, dass Sie uns mit diesen Themen vertraut gemacht und uns die Möglichkeit gegeben haben, praktische Erfahrungen in diesem Bereich zu sammeln.
+
+(Da ich das Projekt auch auf meinem GitHub-Profil veröffentlicht habe und derzeit auf der Suche nach einer Arbeitsstelle bin, habe ich mich bewusst dafür entschieden, die Kommentare im Quellcode, die Dateinamen und die README-Datei auf Englisch zu verfassen. Dadurch möchte ich das Projekt auch für internationale Arbeitgeber und Entwickler verständlich und zugänglich machen)
