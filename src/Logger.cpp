@@ -12,7 +12,7 @@ Logger::Logger(const std::string&filename) : filename(filename)
     // Constructor while creating
 }
 
-void Logger::log(const std::string& message)
+void Logger::log(const Result& result, const std::string message)
 {
     // Opening the file
     std::ofstream file(filename, std::ios::app);
@@ -21,6 +21,13 @@ void Logger::log(const std::string& message)
     if(!file.is_open())
     {
         throw std::runtime_error("Could not open the log file");
+    }
+
+    if (!message.empty())
+    {
+        file << message << "\n";
+        file.flush();
+        return;
     }
 
     std::time_t now = std::time(nullptr);
@@ -37,6 +44,10 @@ void Logger::log(const std::string& message)
         file << "unknown time";
     }
 
-    file << "] " << message << "\n";
+    file << "] " << 
+    "REACHABLE: " << result.reachable << 
+    " STATUS CODE: " << result.status_code << 
+    "\n";
+
     file.flush();
 }
