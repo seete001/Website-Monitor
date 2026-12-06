@@ -41,6 +41,7 @@ EOF
 
 # Reload systemd and enable the service and restart and check the status
 systemctl --user daemon-reload
+systemctl --user enable "$SERVICENAME"
 
 #Check status: systemctl --user status $SERVICENAME"
 #View logs:    journalctl --user -u $SERVICENAME -f"
